@@ -5,10 +5,15 @@
 package login_panels;
 
 
+import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JPasswordField;
@@ -26,7 +31,8 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
-
+import javax.swing.Timer;
+import org.mindrot.jbcrypt.BCrypt;
 
 
 public class LoginPage extends javax.swing.JFrame {
@@ -36,8 +42,18 @@ public class LoginPage extends javax.swing.JFrame {
 
 int mouseX, mouseY;
 
-    public LoginPage() {
+   public LoginPage() {
       initComponents();
+      
+      
+      
+      
+        AnimatedLeftPanel animatedPanel = new AnimatedLeftPanel();
+    animatedPanel.setBounds(0, 0, 550, 700);
+    
+      
+      
+      
       
       
       jPanel2.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -56,25 +72,88 @@ jPanel2.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
         setLocation(x - mouseX, y - mouseY);
     }
 });
+
+// ==================== MODIFIED BOOKSCOUT LABEL WITH ANIMATION ====================
+JLabel bookScoutLabel = new JLabel("BOOKSCOUT") {
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2d = (Graphics2D) g.create();
+        
+        // Smooth rendering
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        
+        // Calculate text position
+        g2d.setFont(getFont());
+        FontMetrics fm = g2d.getFontMetrics();
+        int textWidth = fm.stringWidth(getText());
+        int x = (getWidth() - textWidth) / 2;
+        int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+        
+        // Subtle glow effect
+        g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+        g2d.setColor(new Color(100, 150, 255));
+        for (int i = 1; i <= 3; i++) {
+            g2d.drawString(getText(), x - i, y);
+            g2d.drawString(getText(), x + i, y);
+            g2d.drawString(getText(), x, y - i);
+            g2d.drawString(getText(), x, y + i);
+        }
+        
+        // Shadow for depth
+        g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+        g2d.setColor(new Color(0, 0, 0));
+        g2d.drawString(getText(), x + 2, y + 2);
+        
+        // Main text
+        g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
+        g2d.setColor(Color.WHITE);
+        g2d.drawString(getText(), x, y);
+        
+        g2d.dispose();
+    }
+};
+bookScoutLabel.setFont(new Font("Segoe UI", Font.BOLD, 72)); // Removed ITALIC
+bookScoutLabel.setForeground(Color.WHITE);
+bookScoutLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+bookScoutLabel.setOpaque(false);
+animatedPanel.add(bookScoutLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 380, 450, 100));
+
+// Fade-in animation on startup
+Timer fadeTimer = new Timer(50, null);
+fadeTimer.addActionListener(new ActionListener() {
+    float opacity = 0f;
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        opacity += 0.05f;
+        if (opacity >= 1f) {
+            opacity = 1f;
+            fadeTimer.stop();
+        }
+        bookScoutLabel.setForeground(new Color(255, 255, 255, (int)(opacity * 255)));
+        bookScoutLabel.repaint();
+    }
+});
+fadeTimer.setInitialDelay(300);
+fadeTimer.start();
+// ==================== END OF BOOKSCOUT MODIFICATION ====================
+      
+      jLabel8.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
       
       
-      
-      
-      
-      AnimatedLeftPanel animatedPanel = new AnimatedLeftPanel();
-    animatedPanel.setBounds(0, 0, 550, 700);
+
     
     // Add the images/labels to animated panel
-    JLabel jLabel2 = new JLabel(new ImageIcon(getClass().getResource("/login_panels/search (3) (1).png")));
-    animatedPanel.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 140, -1, -1));
+   JLabel jLabel2 = new JLabel(new ImageIcon(getClass().getResource("/login_panels/search (3) (1).png")));
+        animatedPanel.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 140, -1, -1));
     
     JLabel jLabel7 = new JLabel(new ImageIcon(getClass().getResource("/login_panels/dd (2).png")));
-    animatedPanel.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 410, -1, -1));
+        animatedPanel.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 410, -1, -1));
     
     // Replace jPanel1 with animatedPanel in the frame
-    getContentPane().remove(jPanel1);
-    getContentPane().add(animatedPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 550, 700));
-    jPanel1 = animatedPanel;
+   getContentPane().remove(jPanel1);
+        getContentPane().add(animatedPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 550, 700));
+        jPanel1 = animatedPanel;
     
     // Your existing code continues here...
     setShape(new java.awt.geom.RoundRectangle2D.Double(0, 0, 1000, 700, 30, 30));
@@ -146,7 +225,7 @@ jPanel2.add(edtPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 4
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel3 = new javax.swing.JLabel();
         jLabel5 = new javax.swing.JLabel();
@@ -169,7 +248,6 @@ jPanel2.add(edtPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 4
         jPanel1.setBackground(new java.awt.Color(65, 105, 225));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\Gelo\\Downloads\\fullofbook.jpg")); // NOI18N
         jLabel1.setAlignmentX(100.0F);
         jLabel1.setAlignmentY(100.0F);
         jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 0, 0));
@@ -177,8 +255,10 @@ jPanel2.add(edtPassword, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 4
         jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/login_panels/search (3) (1).png"))); // NOI18N
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 140, -1, -1));
 
-        jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/login_panels/dd (2).png"))); // NOI18N
-        jPanel1.add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 410, -1, -1));
+        jLabel8.setFont(new java.awt.Font("Segoe UI", 3, 48)); // NOI18N
+        jLabel8.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel8.setText("BookScout");
+        jPanel1.add(jLabel8, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 400, 240, 60));
 
         getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 550, 700));
 
@@ -290,10 +370,12 @@ this.dispose(); // close login page        // TODO add your handling code here:
     }//GEN-LAST:event_btnRegisterActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-       String email = edtUsername.getText().trim();  
+
+
+String email = edtUsername.getText().trim();
 String pss = new String(edtPassword.getPassword());
 
-// VALIDATION 
+// VALIDATION
 if (email.isEmpty()) {
     Toast.error(this, "Email is required!");
     return;
@@ -306,25 +388,54 @@ if (pss.isEmpty()) {
 
 try {
     Class.forName("com.mysql.cj.jdbc.Driver");
-    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/java_users_db", "root", "");
+    Connection con = DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/java_users_db", "root", "");
 
-    // LOGIN QUERY using email 
-    String query = "SELECT * FROM users WHERE email=? AND password=?";
+    // ⭐ NEW: fetch only by email (NOT password)
+    String query = "SELECT * FROM users WHERE email=?";
     PreparedStatement pst = con.prepareStatement(query);
     pst.setString(1, email);
-    pst.setString(2, pss);
 
     ResultSet rs = pst.executeQuery();
 
     if (rs.next()) {
-       
+        String storedHash = rs.getString("password");  // hashed password from DB
 
-        
-        HomePage homePage = new HomePage();
+        // ⭐ CHECK HASHED PASSWORD
+        if (!BCrypt.checkpw(pss, storedHash)) {
+            Toast.error(this, "Invalid email or password!");
+            return;
+        }
+
+        // Login success
+        int userId = rs.getInt("id");
+        String dbEmail = rs.getString("email");
+
+        String role;
+        try {
+            role = rs.getString("role");
+            if (role == null || role.isEmpty()) {
+                role = "user";
+            }
+        } catch (SQLException ex) {
+            role = "user";
+        }
+
+        if ("admin".equalsIgnoreCase(role)) {
+            // ADMIN LOGIN
+            AdminHomepage adminHome = new AdminHomepage();
+            adminHome.setVisible(true);
+            adminHome.setLocationRelativeTo(null);
+            dispose();
+        } else {
+            // USER LOGIN
+            boolean isAdmin = false;
+            FavoriteBooksManager.initForUser(userId);
+            Homepage homePage = new Homepage(isAdmin, userId, dbEmail);
             homePage.setVisible(true);
             homePage.setLocationRelativeTo(null);
-            dispose(); // Closes the current LoginPage frame
-        
+            dispose();
+        }
 
     } else {
         Toast.error(this, "Invalid email or password!");
@@ -339,7 +450,8 @@ try {
 } catch (SQLException e) {
     JOptionPane.showMessageDialog(this, "Database Error: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
 }
-        
+
+       
     }//GEN-LAST:event_btnLoginActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
@@ -402,7 +514,7 @@ try {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     // End of variables declaration//GEN-END:variables

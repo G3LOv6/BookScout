@@ -1,9 +1,5 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
-package login_panels;
 
+package login_panels;
 
 import java.awt.Color;
 import java.awt.Cursor;
@@ -19,6 +15,18 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+// ADD THESE IMPORTS FOR THE ANIMATION
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.FontMetrics;
+import java.awt.AlphaComposite;
+import javax.swing.JLabel;
+import javax.swing.Timer;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
+import org.mindrot.jbcrypt.BCrypt;
+
 
 /**
  *
@@ -71,6 +79,71 @@ jPanel2.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
     
     javax.swing.JLabel jLabel9 = new javax.swing.JLabel(new javax.swing.ImageIcon(getClass().getResource("/login_panels/dd (2).png")));
     animatedPanel.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 410, -1, -1));
+    
+    // ==================== ANIMATED BOOKSCOUT LABEL ====================
+    JLabel bookScoutLabel = new JLabel("BOOKSCOUT") {
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2d = (Graphics2D) g.create();
+            
+            // Smooth rendering
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            
+            // Calculate text position
+            g2d.setFont(getFont());
+            FontMetrics fm = g2d.getFontMetrics();
+            int textWidth = fm.stringWidth(getText());
+            int x = (getWidth() - textWidth) / 2;
+            int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+            
+            // Subtle glow effect
+            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.4f));
+            g2d.setColor(new Color(100, 150, 255));
+            for (int i = 1; i <= 3; i++) {
+                g2d.drawString(getText(), x - i, y);
+                g2d.drawString(getText(), x + i, y);
+                g2d.drawString(getText(), x, y - i);
+                g2d.drawString(getText(), x, y + i);
+            }
+            
+            // Shadow for depth
+            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.5f));
+            g2d.setColor(new Color(0, 0, 0));
+            g2d.drawString(getText(), x + 2, y + 2);
+            
+            // Main text
+            g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 1.0f));
+            g2d.setColor(Color.WHITE);
+            g2d.drawString(getText(), x, y);
+            
+            g2d.dispose();
+        }
+    };
+    bookScoutLabel.setFont(new Font("Segoe UI", Font.BOLD, 72));
+    bookScoutLabel.setForeground(Color.WHITE);
+    bookScoutLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+    bookScoutLabel.setOpaque(false);
+    animatedPanel.add(bookScoutLabel, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 380, 450, 100));
+
+    // Fade-in animation on startup
+    Timer fadeTimer = new Timer(50, null);
+    fadeTimer.addActionListener(new ActionListener() {
+        float opacity = 0f;
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            opacity += 0.05f;
+            if (opacity >= 1f) {
+                opacity = 1f;
+                fadeTimer.stop();
+            }
+            bookScoutLabel.setForeground(new Color(255, 255, 255, (int)(opacity * 255)));
+            bookScoutLabel.repaint();
+        }
+    });
+    fadeTimer.setInitialDelay(300);
+    fadeTimer.start();
+    // ==================== END OF BOOKSCOUT MODIFICATION ====================
     
     // Properly replace in layout
     getContentPane().removeAll();
@@ -243,7 +316,6 @@ jPanel2.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
         jPanel1.setBackground(new java.awt.Color(65, 105, 225));
         jPanel1.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
-        jLabel1.setIcon(new javax.swing.ImageIcon("C:\\Users\\Gelo\\Downloads\\fullofbook.jpg")); // NOI18N
         jLabel1.setAlignmentX(100.0F);
         jLabel1.setAlignmentY(100.0F);
         jPanel1.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 0, 0));
@@ -252,7 +324,7 @@ jPanel2.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
         jPanel1.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(130, 140, -1, -1));
 
         jLabel9.setIcon(new javax.swing.ImageIcon(getClass().getResource("/login_panels/dd (2).png"))); // NOI18N
-        jPanel1.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(100, 410, -1, -1));
+        jPanel1.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 410, -1, -1));
 
         jPanel3.setBackground(new java.awt.Color(245, 245, 245));
         jPanel3.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -393,19 +465,17 @@ this.dispose(); // close register page
     }//GEN-LAST:event_loginButtonActionPerformed
 
     private void SignupbtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SignupbtnActionPerformed
-       
-      String email = sUsername.getText().trim();  
- 
+    String email = sUsername.getText().trim();
 String password = new String(sPassword.getPassword());
 String cpassword = new String(scPassword.getPassword());
 
-//VALIDATION
+// VALIDATION
 if (email.isEmpty()) {
     Toast.error(this, "Email is required!");
     return;
 }
 
-if (!email.contains("@") || !email.contains(".")) {
+if (!email.contains("@gmail.com")) {
     Toast.warning(this, "Please enter a valid email address!");
     return;
 }
@@ -420,6 +490,11 @@ if (cpassword.isEmpty()) {
     return;
 }
 
+if (password.length() < 8) {
+    Toast.warning(this, "Password must be at least 8 characters long.");
+    return;
+}
+
 if (!password.equals(cpassword)) {
     Toast.warning(this, "Passwords do not match!");
     return;
@@ -427,7 +502,8 @@ if (!password.equals(cpassword)) {
 
 try {
     Class.forName("com.mysql.cj.jdbc.Driver");
-    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/java_users_db", "root", "");
+    Connection con = DriverManager.getConnection(
+            "jdbc:mysql://localhost:3306/java_users_db", "root", "");
 
     // Check if email already exists
     String checkQuery = "SELECT * FROM users WHERE email=?";
@@ -438,23 +514,27 @@ try {
     if (rs.next()) {
         Toast.warning(this, "Email already exists!");
     } else {
-        //Insert new user
-        String insertQuery = "INSERT INTO users(email, password) VALUES(?, ?)";
+
+        // ⭐ HASH THE PASSWORD HERE ⭐
+        String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+
+        // Insert new user
+        String insertQuery = "INSERT INTO users(email, password, role) VALUES(?, ?, ?)";
         PreparedStatement pst = con.prepareStatement(insertQuery);
+
         pst.setString(1, email);
-        pst.setString(2, password);
+        pst.setString(2, hashedPassword);   // <-- hashed password stored
+        pst.setString(3, "user");
 
         int result = pst.executeUpdate();
 
         if (result > 0) {
-          
-
-            // Open login page
             LoginPage loginPage = new LoginPage();
             loginPage.setVisible(true);
             loginPage.setLocationRelativeTo(null);
             this.dispose();
         }
+
         pst.close();
     }
 
@@ -467,7 +547,7 @@ try {
 } catch (SQLException e) {
     Toast.error(this, "Database Error: " + e.getMessage());
 }
-        
+       
         
     }//GEN-LAST:event_SignupbtnActionPerformed
 
